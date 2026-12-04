@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0520">
+<link rel="icon" type="image/svg+xml" href="/_md/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<title>Moondump · People</title>
+<style>
+  :root { --bg: #0a0520; --panel: #0e0726f0; --panel-2: #1a0d3d; --line: #3df2ff40; --text: #dff8ff; --muted: #9d97cf;
+    --cyan: #3df2ff; --pink: #ff2e88; --good: #39ffb0; --bad: #ff5c7a;
+    --display: 'Orbitron', 'Share Tech Mono', system-ui, sans-serif; --mono: 'Share Tech Mono', ui-monospace, Consolas, monospace;
+    --cut: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    --cut-sm: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--mono); }
+  html { min-height: 100%; background: linear-gradient(#0a0520 0%, #1a0838 60%, #3b0f4a 100%) fixed; }
+  body { min-height: calc(100dvh / .78); overflow-x: clip; background: transparent; }
+  a { color: var(--cyan); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px) / .78);
+    background: #0e0726e6; border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+  .logo { display: flex; align-items: center; gap: 10px; font: 900 18px var(--display); letter-spacing: .12em; color: var(--cyan);
+    text-shadow: 0 0 12px #3df2ff80; text-decoration: none; flex: 1; white-space: nowrap; }
+  .logo img { width: 30px; height: 30px; }
+  .logo b { color: var(--pink); text-shadow: 0 0 12px #ff2e8880; }
+  header a.nav { font: 700 12px var(--display); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+  section { background: var(--panel); border: 1px solid var(--line); clip-path: var(--cut); padding: 18px; margin-bottom: 18px; }
+  h2 { margin: 0 0 12px; font: 700 14px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+  p.muted, .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input { flex: 1; min-width: 160px; font: 16px var(--mono); padding: 10px 12px; color: #fff; background: #0a0520cc;
+    border: 1px solid var(--line); border-radius: 0; outline: none; }
+  input:focus { border-color: var(--cyan); box-shadow: 0 0 10px #3df2ff55; }
+  button { font: 700 12px var(--display); letter-spacing: .1em; text-transform: uppercase; padding: 10px 14px; border: 0; cursor: pointer;
+    clip-path: var(--cut-sm); color: var(--bg); background: var(--cyan); white-space: nowrap; }
+  button:hover { background: var(--pink); color: #fff; }
+  button.ghost { background: transparent; color: var(--cyan); box-shadow: inset 0 0 0 1px var(--line); }
+  button.ghost:hover { background: #3df2ff1a; }
+  button.bad { background: transparent; color: var(--pink); box-shadow: inset 0 0 0 1px #ff2e8866; }
+  button.bad:hover { background: #ff2e8822; }
+  button[disabled] { opacity: .5; cursor: default; }
+  .list { display: grid; gap: 10px; }
+  .item { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px; background: #120a30cc; border: 1px solid #3df2ff26; }
+  .item .who { flex: 1; min-width: 160px; }
+  .item .name { font-weight: 700; color: #fff; }
+  .tag { font: 700 10px var(--display); letter-spacing: .1em; padding: 2px 6px; margin-left: 6px; color: var(--bg); background: var(--pink); vertical-align: middle; }
+  .link { margin-top: 12px; padding: 12px; border: 1px dashed var(--cyan); background: #3df2ff0f; word-break: break-all; }
+  .msg { min-height: 20px; margin-top: 10px; font-size: 13px; }
+  .msg.ok { color: var(--good); } .msg.err { color: var(--bad); }
+  form { margin: 0; }
+  @media (max-width: 480px) { header a.nav.hide-sm { display: none; } }
+  html { zoom: .78; } /* smaller, like the rest of Moondump */
+  @media (pointer: coarse) { input { font-size: 20.5px !important; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/files/"><img src="/_md/icon.svg" alt="">MOON<b>DUMP</b></a>
+  <a class="nav" href="/files/">← Files</a>
+  <a class="nav" href="/_md/swipe">Swipe clean</a>
+  <a class="nav hide-sm" href="/_md/logout">Sign out</a>
+</header>
+<main>
+  <section id="admin" hidden>
+    <h2>Invite someone</h2>
+    <p class="muted">Make a link and send it to the person. It works once, for 7 days. They pick their own username and password and get their own private folder. Only you see everyone's folders.</p>
+    <form id="invForm" class="row">
+      <input id="invNote" maxlength="60" placeholder="Who is it for? (just a note for you)">
+      <button>Make invite link</button>
+    </form>
+    <div id="invOut" class="link" hidden></div>
+    <div id="invMsg" class="msg"></div>
+  </section>
+
+  <section id="pendingBox" hidden>
+    <h2>Open invites</h2>
+    <div id="pending" class="list"></div>
+  </section>
+
+  <section id="peopleBox" hidden>
+    <h2>Accounts</h2>
+    <div id="people" class="list"></div>
+    <div id="peopleMsg" class="msg"></div>
+  </section>
+
+  <section>
+    <h2>My account</h2>
+    <p class="muted">Signed in as <b id="me" style="color:#fff"></b>.</p>
+    <form id="pwForm" class="row">
+      <input id="pwOld" type="password" autocomplete="current-password" placeholder="Current password" required>
+      <input id="pwNew" type="password" autocomplete="new-password" placeholder="New password (6+ characters)" minlength="6" required>
+      <button>Change password</button>
+    </form>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="others">Sign out my other devices</button>
+      <button class="ghost" onclick="location.href='/_md/logout'">Sign out here</button>
+    </div>
+    <div id="meMsg" class="msg"></div>
+  </section>
+</main>
+<script>
+try { sessionStorage.setItem('md-tab', '1'); } catch {} // this tab is inside the site: Files won't bounce it to Swipe
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function api(path, body) {
+  const r = await fetch('/_md/api' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  if (r.status === 401) { location.href = '/login'; throw new Error('signed out'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong (' + r.status + ')');
+  return j;
+}
+const say = (el, text, ok) => { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); };
+const ago = (t) => { if (!t) return 'never'; const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'just now' : m < 120 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
+const days = (t) => Math.max(0, Math.ceil((t - Date.now()) / 86400000));
+function showLink(link, label) {
+  const o = $('#invOut');
+  o.hidden = false;
+  o.innerHTML = `<div class="muted" style="margin-bottom:6px">${esc(label)}</div><div id="theLink" style="color:#fff">${esc(link)}</div>
+    <div class="row" style="margin-top:10px"><button type="button" id="copy">Copy link</button>${navigator.share ? '<button type="button" class="ghost" id="share">Share…</button>' : ''}</div>`;
+  $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(link); $('#copy').textContent = 'Copied ✓'; } catch { getSelection().selectAllChildren($('#theLink')); } };
+  if ($('#share')) $('#share').onclick = () => navigator.share({ title: 'Moondump', text: 'Your Moondump invite', url: link }).catch(() => {});
+  o.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+let ME;
+async function loadAdmin() {
+  const { users, invites } = await api('/admin/users');
+  $('#pendingBox').hidden = !invites.length;
+  $('#pending').innerHTML = invites.map((i) => `<div class="item"><div class="who"><span class="name">${i.kind === 'reset' ? 'Password reset for ' + esc(i.user) : esc(i.note || 'Invite')}</span>
+    <div class="muted">${i.kind === 'reset' ? 'reset link' : 'new account'} · expires in ${days(i.expires)} day(s)</div></div>
+    <button class="bad" data-cancel="${i.id}">Cancel</button></div>`).join('');
+  $('#peopleBox').hidden = false;
+  $('#people').innerHTML = users.map((u) => `<div class="item"><div class="who"><span class="name">${esc(u.name)}</span>${u.admin ? '<span class="tag">ADMIN</span>' : ''}
+    <div class="muted">${u.devices} device(s) · last seen ${ago(u.seen)} · since ${new Date(u.created).toLocaleDateString()}</div></div>
+    <button class="ghost" data-reset="${u.id}" data-name="${esc(u.name)}">Reset password</button>
+    <button class="ghost" data-signout="${u.id}">Sign out devices</button>
+    ${u.id === ME.user.id ? '' : `<button class="bad" data-del="${u.id}" data-name="${esc(u.name)}">Remove</button>`}</div>`).join('');
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const msg = $('#peopleMsg');
+  try {
+    if (b.dataset.cancel) { await api('/admin/invites/' + b.dataset.cancel, {}); await loadAdmin(); }
+    else if (b.dataset.reset) { const r = await api(`/admin/users/${b.dataset.reset}/reset`, {}); showLink(r.link, `Password reset link for ${b.dataset.name} (works once, for ${r.days} days):`); await loadAdmin(); }
+    else if (b.dataset.signout) { await api(`/admin/users/${b.dataset.signout}/signout`, {}); say(msg, 'Signed out.', true); await loadAdmin(); }
+    else if (b.dataset.del) {
+      if (!confirm(`Remove ${b.dataset.name}'s account? They can't sign in any more. Their folder and files stay on the drive.`)) return;
+      await api(`/admin/users/${b.dataset.del}/delete`, {}); say(msg, `${b.dataset.name} removed.`, true); await loadAdmin();
+    }
+  } catch (x) { say(msg, x.message); }
+});
+$('#invForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const note = $('#invNote').value.trim();
+    const r = await api('/admin/invite', { note });
+    showLink(r.link, `Invite link${note ? ' for ' + note : ''} (works once, for ${r.days} days):`);
+    $('#invNote').value = ''; $('#invMsg').textContent = '';
+    await loadAdmin();
+  } catch (x) { say($('#invMsg'), x.message); }
+};
+$('#pwForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try { await api('/me/password', { old: $('#pwOld').value, password: $('#pwNew').value }); say($('#meMsg'), 'Password changed. Your other devices were signed out.', true); e.target.reset(); }
+  catch (x) { say($('#meMsg'), x.message); }
+};
+$('#others').onclick = async () => {
+  try { await api('/me/signout-others', {}); say($('#meMsg'), 'Your other devices are signed out.', true); } catch (x) { say($('#meMsg'), x.message); }
+};
+(async () => {
+  ME = await api('/me');
+  $('#me').textContent = ME.user.name;
+  if (ME.user.admin) { $('#admin').hidden = false; await loadAdmin(); }
+})().catch((x) => say($('#meMsg'), x.message));
+</script>
+</body>
+</html>

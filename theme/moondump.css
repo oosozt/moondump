@@ -1,0 +1,153 @@
+/* MOONDUMP: FileBrowser Quantum restyled (synthwave: deep purple, cyan, pink, sunset). */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap');
+
+:root, .dark-mode {
+  --md-bg: #0a0520; --md-panel: #0e0726; --md-panel-2: #1a0d3d;
+  --md-cyan: #3df2ff; --md-pink: #ff2e88; --md-amber: #ffe14d; --md-text: #dff8ff; --md-muted: #9d97cf;
+  --md-line: #3df2ff40;
+  --md-display: 'Orbitron', 'Share Tech Mono', system-ui, sans-serif;
+  --md-mono: 'Share Tech Mono', ui-monospace, Consolas, monospace;
+
+  --background: var(--md-bg) !important;
+  --alt-background: var(--md-panel-2) !important;
+  --surfacePrimary: #120a30 !important;
+  --surfaceSecondary: var(--md-panel-2) !important;
+  --textPrimary: var(--md-text) !important;
+  --textSecondary: var(--md-muted) !important;
+  --divider: var(--md-line) !important;
+  --iconBackground: var(--md-panel) !important;
+  --activeWhiteIcon: var(--md-cyan) !important;
+  --hoverOverlay: #3df2ff1a !important;
+  --primaryColor: var(--md-cyan) !important;
+  --panel-bg: #0e0726e6 !important;
+  --blue: var(--md-cyan) !important;
+  --dark-blue: #22c8d6 !important;
+  --red: var(--md-pink) !important;
+  color-scheme: dark;
+}
+
+html, body { background: var(--md-bg) !important; color: var(--md-text); }
+body, input, button, select, textarea { font-family: var(--md-mono) !important; letter-spacing: .02em; }
+::selection { background: var(--md-pink); color: #fff; }
+.material-symbols-outlined, .material-symbols, .material-icons { letter-spacing: normal !important; }
+
+/* the horizon: a striped sun behind everything */
+html::before, html::after { content: ""; position: fixed; pointer-events: none; z-index: -1; }
+html::before { inset: 0;
+  background:
+    linear-gradient(#0a0520 0%, #1a0838 52%, #3b0f4a 74%, #0a0520 74%); }
+html::after { left: 50%; bottom: 26%; width: min(72vmin, 520px); aspect-ratio: 1; transform: translate(-50%, 50%);
+  border-radius: 50%; background: linear-gradient(#ffe14d, #ff8a3d 45%, #ff2e88); opacity: .28;
+  -webkit-mask-image: linear-gradient(#000 52%, transparent 52% 56%, #000 56% 64%, transparent 64% 69%, #000 69% 76%, transparent 76% 82%, #000 82% 88%, transparent 88% 95%, #000 95%);
+  mask-image: linear-gradient(#000 52%, transparent 52% 56%, #000 56% 64%, transparent 64% 69%, #000 69% 76%, transparent 76% 82%, #000 82% 88%, transparent 88% 95%, #000 95%); }
+body { background: transparent !important; }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9000;
+  background: repeating-linear-gradient(0deg, #00000022 0 1px, transparent 1px 3px); }
+#main, #listingView, .scroll-wrapper { background: transparent !important; }
+
+/* header */
+header, header.flexbar { background: #0e0726e6 !important; border-bottom: 1px solid var(--md-line);
+  box-shadow: 0 0 18px #3df2ff22; backdrop-filter: blur(8px); }
+header title, header .title { font-family: var(--md-display) !important; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--md-cyan); text-shadow: 0 0 12px #3df2ff80; }
+
+/* sidebar */
+#sidebar { background: #0e0726f2 !important; border-right: 1px solid var(--md-line) !important; }
+#sidebar .card, .sidebar-links-content { background: transparent !important; box-shadow: none !important; }
+.sidebar-links-header, .card-title h2, .card-title h3, .card h2, .card h3, .settings-items h2 {
+  font-family: var(--md-display) !important; letter-spacing: .1em; text-transform: uppercase; color: var(--md-cyan); }
+.vue-simple-progress { background: var(--md-panel-2) !important; }
+.vue-simple-progress > div, .vue-simple-progress-bar { background: linear-gradient(90deg, var(--md-cyan), var(--md-pink)) !important; }
+
+/* cards, dialogs, menus: clipped-corner neon panels */
+.card, .floating-window, #context-menu, .prompt, .expand-dropdown-overlay {
+  background: #0e0726f0 !important; border: 1px solid var(--md-line) !important; border-radius: 0 !important;
+  box-shadow: 0 0 0 1px #00000040, 0 0 24px #3df2ff1f !important; }
+
+/* file list */
+.listing-item { background: #120a30cc !important; border: 1px solid #3df2ff26 !important; border-radius: 0 !important;
+  transition: border-color .12s, box-shadow .12s, transform .12s; }
+.listing-item:hover { border-color: var(--md-cyan) !important; box-shadow: 0 0 12px #3df2ff55; }
+.listing-item[aria-selected=true], .listing-item.context-item { border-color: var(--md-pink) !important;
+  box-shadow: 0 0 14px #ff2e8866 !important; background: #2a0d3dcc !important; }
+.listing-item .name { color: var(--md-text); }
+.listing-item .size, .listing-item .modified { color: var(--md-muted); }
+.listing-item-header, .sticky-header { font-family: var(--md-display) !important; letter-spacing: .1em; text-transform: uppercase; }
+#breadcrumbs a, #breadcrumbs span { color: var(--md-cyan); font-family: var(--md-display); font-size: .8em; letter-spacing: .08em; }
+.tree-node.current-item, .search-entry.current-item { color: var(--md-cyan) !important; }
+
+/* buttons + inputs */
+.button { background: var(--md-cyan) !important; color: var(--md-bg) !important; border-radius: 0 !important;
+  font-family: var(--md-display) !important; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  box-shadow: none !important; }
+.button:hover { background: var(--md-pink) !important; color: #fff !important; }
+.button--flat { background: transparent !important; color: var(--md-cyan) !important; border: 1px solid var(--md-line) !important; }
+.button--flat:hover { background: #3df2ff1a !important; color: var(--md-cyan) !important; }
+.button--flat.button--red, .button--red { color: var(--md-pink) !important; }
+.fab-button, .fab-button--primary { background: var(--md-pink) !important; color: #fff !important; box-shadow: 0 0 18px #ff2e8888 !important; }
+.input, input[type=text], input[type=password], input[type=search], textarea, select {
+  background: #0a0520cc !important; border: 1px solid var(--md-line) !important; border-radius: 0 !important; color: var(--md-text) !important; }
+.input:focus, input:focus, textarea:focus, select:focus { border-color: var(--md-cyan) !important; box-shadow: 0 0 10px #3df2ff55; outline: none; }
+#search, .search-bar-container, .search-input-container { border-radius: 0 !important; }
+.action:hover, .nav-button:hover { background: #3df2ff1a !important; }
+
+/* login */
+#login { background: transparent !important; }
+.login-card, #login form { background: #0e0726f0 !important; border: 1px solid var(--md-line) !important; border-radius: 0 !important;
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  box-shadow: 0 0 40px #3df2ff33 !important; }
+#login h1, .login-card h1 { font-family: var(--md-display) !important; font-weight: 900; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--md-cyan); text-shadow: 0 0 14px #3df2ff90; }
+.wrong-login { background: var(--md-pink) !important; color: #fff !important; border-radius: 0 !important; }
+
+/* scrollbars */
+* { scrollbar-color: #3df2ff55 transparent; }
+
+/* everything smaller: 0.65 on 2026-12-03, then 20% bigger = 0.78 (2026-12-04). zoom scales px sizes too;
+   root font-size alone left the sidebar's px icons big and cut off the user name. */
+html { zoom: .78; }
+/* zoom also shrinks the iPhone's safe areas (status bar / notch / home bar), which put the header under the
+   clock in app mode where it can't be tapped. Divide them by the zoom so they stay full size, + a small gap. */
+:root { --safe-area-top: calc(env(safe-area-inset-top, 0px) / .78 + 6px) !important;
+  --safe-area-bottom: calc(env(safe-area-inset-bottom, 0px) / .78) !important;
+  --safe-area-left: calc(env(safe-area-inset-left, 0px) / .78) !important;
+  --safe-area-right: calc(env(safe-area-inset-right, 0px) / .78) !important; }
+
+/* File actions live at the top right (moondump.js adds #md-file-actions to the header); hide the sidebar one */
+#sidebar .card-wrapper:has(> button.file-actions) { position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); pointer-events: none; }
+#md-file-actions { display: inline-flex !important; align-items: center; gap: .4em; margin-left: auto; margin-right: .5em;
+  height: auto !important; min-height: 0 !important; width: auto !important; align-self: center; line-height: 1.2; border-radius: 0 !important;
+  padding: .45em 1em; border: 0; cursor: pointer; color: var(--md-bg) !important; background: var(--md-cyan) !important;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+#md-file-actions[hidden] { display: none !important; }
+#md-file-actions b { font: 700 .85em var(--md-display); letter-spacing: .1em; text-transform: uppercase; }
+#md-file-actions i { color: inherit !important; padding: 0 !important; font-size: 1.25em !important; width: auto !important; height: auto !important; }
+#md-file-actions:hover { background: var(--md-pink) !important; color: #fff !important; }
+@media (max-width: 600px) { #md-file-actions b { display: none; } #md-file-actions { padding: .45em .6em; } }
+/* phones: text boxes stay at a real 16px after the zoom (16 / .78 = 20.5), or iPhone Safari zooms in when typing */
+@media (pointer: coarse) { input, textarea, select { font-size: 20.5px !important; } }
+
+/* FILES | SWIPE tabs (moondump.js adds #md-tabs to the header, right after the menu button) */
+#md-tabs { display: inline-flex; flex: none; margin: 0 .6em 0 .3em; border: 1px solid var(--md-line); align-self: center; }
+#md-tabs[hidden] { display: none !important; }
+#md-tabs a { font: 700 .8em var(--md-display); letter-spacing: .12em; text-transform: uppercase; text-decoration: none;
+  padding: .7em 1.1em; color: var(--md-muted) !important; }
+#md-tabs a.on { background: var(--md-cyan); color: var(--md-bg) !important; }
+#md-tabs a:not(.on):hover { background: #3df2ff1a; color: var(--md-cyan) !important; }
+header .search-bar-container { min-width: 0; flex: 1 1 auto; }
+
+/* sidebar: FileBrowser makes it 100% tall but starts it below the header, so its bottom (the links: Swipe clean,
+   People & invites, version) ran off the screen, worse under the zoom and the iPhone home bar. Pin it to the
+   bottom of the screen, let it scroll, and leave room for the home bar. */
+#sidebar { height: auto !important; bottom: 0 !important; overflow-y: auto !important; overscroll-behavior: contain;
+  padding-bottom: calc(var(--safe-area-bottom, 0px) + 14px) !important; }
+/* dark text on cyan (white on cyan was hard to read): Home/Tools buttons, their icons, the round toggles */
+#sidebar .sidebar-link-button, #sidebar .sidebar-link-button *, #sidebar .source-button, #sidebar .source-button *,
+#sidebar .clickable.active, #sidebar .clickable.active i, .button, .button * { color: var(--md-bg) !important; }
+#sidebar .sidebar-link-button, #sidebar .source-button { font-weight: 700; }
+.button:hover, .button:hover * { color: #fff !important; }
+.button--flat, .button--flat * { color: var(--md-cyan) !important; }
+.button--flat.button--red, .button--red, .button--red * { color: var(--md-pink) !important; }
+#sidebar .vue-simple-progress-text { color: var(--md-bg) !important; font-weight: 700; }

@@ -1,0 +1,10 @@
+# accounts, sessions, swipe history: never published
+gateway/data/
+*.db
+*.db-wal
+*.db-shm
+# local notes (contain machine details)
+CLAUDE.md
+.env
+*.bak*
+node_modules/

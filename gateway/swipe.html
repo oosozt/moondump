@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0520">
+<link rel="icon" type="image/svg+xml" href="/_md/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<title>Moondump · Swipe clean</title>
+<style>
+  :root { --bg: #0a0520; --panel: #0e0726f0; --panel-2: #1a0d3d; --line: #3df2ff40; --text: #dff8ff; --muted: #9d97cf;
+    --cyan: #3df2ff; --pink: #ff2e88; --good: #39ffb0; --bad: #ff5c7a;
+    --display: 'Orbitron', 'Share Tech Mono', system-ui, sans-serif; --mono: 'Share Tech Mono', ui-monospace, Consolas, monospace;
+    --cut-sm: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 var(--mono); }
+  body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+    background: linear-gradient(#0a0520 0%, #1a0838 62%, #3b0f4a 100%); padding-bottom: env(safe-area-inset-bottom); }
+  a { color: var(--cyan); }
+  header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    background: #0e0726e6; border-bottom: 1px solid var(--line); flex: none; }
+  .logo { display: flex; align-items: center; gap: 7px; font: 900 14px var(--display); letter-spacing: .12em; color: var(--cyan);
+    text-shadow: 0 0 10px #3df2ff80; text-decoration: none; white-space: nowrap; }
+  .logo img { width: 20px; height: 20px; }
+  .logo b { color: var(--pink); }
+  .tabs { display: inline-flex; margin-left: auto; border: 1px solid var(--line); flex: none; }
+  .tabs a { font: 700 11px var(--display); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; padding: 8px 14px; color: var(--muted); }
+  .tabs a.on { background: var(--cyan); color: var(--bg); }
+  .tabs a:not(.on):hover { background: #3df2ff1a; color: var(--cyan); }
+  @media (max-width: 380px) { .logo .word { display: none; } }
+  header h1 { flex: 1; margin: 0; font: 700 12px var(--display); letter-spacing: .16em; color: var(--muted); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header a.nav { font: 700 12px var(--display); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 8px 12px 4px; flex: none; }
+  .seg { display: inline-flex; border: 1px solid var(--line); }
+  .seg button { font: 700 11px var(--display); letter-spacing: .1em; text-transform: uppercase; padding: 6px 9px; border: 0; color: var(--muted); background: transparent; cursor: pointer; }
+  .seg button.on { background: var(--cyan); color: var(--bg); }
+  select { font: 14px var(--mono); color: var(--text); background: #0a0520cc; border: 1px solid var(--line); padding: 5px 6px; border-radius: 0; max-width: 46vw; }
+  .stats { display: flex; gap: 10px; align-items: center; padding: 2px 12px 6px; color: var(--muted); font-size: 13px; flex: none; flex-wrap: wrap; }
+  .stats b { color: var(--text); font-weight: normal; }
+  .stats .sp { flex: 1; }
+  .stats button { font: 700 11px var(--display); letter-spacing: .1em; text-transform: uppercase; padding: 5px 9px; border: 1px solid #ff2e8866; background: transparent; color: var(--pink); cursor: pointer; clip-path: var(--cut-sm); }
+  .stage { position: relative; flex: 1; min-height: 0; margin: 0 12px; }
+  @media (min-width: 800px) { .bar, .stats, .stage { width: 760px; margin-left: auto; margin-right: auto; } .bar, .stats { padding-left: 0; padding-right: 0; } }
+  .card { position: absolute; inset: 0; display: flex; flex-direction: column; background: #0e0726; border: 1px solid var(--line);
+    box-shadow: 0 0 26px #3df2ff22; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform; overflow: hidden; }
+  .card.next { transform: scale(.96) translateY(8px); opacity: .55; pointer-events: none; }
+  .card.fly { transition: transform .28s ease-in, opacity .28s ease-in; }
+  .card.back { transition: transform .2s ease-out; }
+  .media { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; background: #05020f; }
+  .media img, .media video { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; }
+  .media .msg { padding: 20px; text-align: center; color: var(--muted); }
+  .sound { position: absolute; top: 10px; left: 10px; font-size: 22px; background: #0a0520b0; padding: 4px 8px; border: 1px solid var(--line); pointer-events: none; }
+  .seek { position: absolute; left: 10px; right: 10px; bottom: 8px; accent-color: var(--cyan); touch-action: auto; }
+  .info { padding: 8px 10px; border-top: 1px solid var(--line); background: #0e0726f2; flex: none; }
+  .info .n { color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info .m { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stamp { position: absolute; top: 18px; padding: 4px 12px; font: 900 24px var(--display); letter-spacing: .12em; border: 3px solid; opacity: 0; pointer-events: none; z-index: 2; background: #0a0520aa; }
+  .stamp.del { right: 16px; color: var(--pink); border-color: var(--pink); transform: rotate(12deg); }
+  .stamp.keep { left: 16px; color: var(--good); border-color: var(--good); transform: rotate(-12deg); }
+  /* ★ favorite, top right of the card */
+  .star { position: absolute; top: 10px; right: 10px; z-index: 3; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line);
+    background: #0a0520b8; color: #ffe14d; font-size: 26px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+  .star.on { background: #ffe14d26; border-color: #ffe14d; text-shadow: 0 0 12px #ffe14daa; }
+  /* round folders under the card: + first, then folders; drag the card down onto one to move the file */
+  .folders { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 12px 12px 6px; flex: none; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; border-top: 1px solid transparent; transition: border-color .15s, background .15s; }
+  .folders::-webkit-scrollbar { display: none; }
+  .folders.drop { border-top-color: var(--cyan); background: #3df2ff0d; }
+  .bubble { flex: none; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; background: none; border: 0; padding: 0; color: var(--text); font: inherit; }
+  .bubble .c { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #120a30;
+    box-shadow: inset 0 0 0 2px var(--line); transition: transform .12s, box-shadow .12s; color: var(--muted); font-size: 24px; }
+  .bubble .c img { width: 100%; height: 100%; object-fit: cover; }
+  .bubble .l { width: 100%; font-size: 12px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bubble .k { font-size: 10px; color: var(--muted); margin-top: -4px; }
+  .bubble.add .c { background: transparent; box-shadow: inset 0 0 0 2px var(--cyan); color: var(--cyan); font: 300 36px var(--display); }
+  .bubble.hot .c { transform: scale(1.15); box-shadow: inset 0 0 0 3px var(--pink), 0 0 18px #ff2e88aa; }
+  .bubble.add.hot .c { box-shadow: inset 0 0 0 3px var(--cyan), 0 0 18px #3df2ffaa; }
+  /* the small picture that follows the finger while dragging down */
+  .ghost { position: fixed; z-index: 60; width: 86px; height: 86px; border-radius: 16px; pointer-events: none; transform: translate(-50%, -60%);
+    background: #120a30 center / cover no-repeat; box-shadow: 0 0 0 2px var(--cyan), 0 10px 30px #000a; display: grid; place-items: center; font-size: 30px; }
+  .card.lifted { opacity: .25; transition: opacity .12s; }
+  /* full screen: only the picture and the folder row (+ a small exit and undo at the top) */
+  .fsbtn { border-color: var(--line) !important; color: var(--cyan) !important; }
+  .fsbar { display: none; position: fixed; z-index: 30; top: calc(8px + env(safe-area-inset-top, 0px)); left: 10px; gap: 8px; }
+  .fsbar button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: #0a0520c0; color: var(--cyan); font-size: 20px; cursor: pointer; }
+  .fsbar button[disabled] { opacity: .35; }
+  body.full header, body.full .bar, body.full .stats, body.full .hint { display: none !important; }
+  body.full .fsbar { display: flex; }
+  body.full .stage { margin: 0; width: auto !important; }
+  body.full .card { border: 0; box-shadow: none; }
+  body.full .card .media { background: #000; }
+  body.full .star { top: calc(8px + env(safe-area-inset-top, 0px)); }
+  body.full .sound { top: calc(58px + env(safe-area-inset-top, 0px)); }
+  body.full .folders { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); background: #0a0520; }
+  .stats .undo { border-color: var(--line); color: var(--cyan); }
+  .stats .undo[disabled] { opacity: .35; cursor: default; }
+  .hint { text-align: center; color: var(--muted); font-size: 12px; padding-bottom: 4px; flex: none; }
+  .done { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--muted); }
+  .done h2 { font: 900 19px var(--display); letter-spacing: .14em; color: var(--cyan); margin: 0 0 8px; }
+  .toast { position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #1a0d3d; border: 1px solid var(--line);
+    padding: 8px 14px; z-index: 50; max-width: 90vw; text-align: center; }
+  .toast.err { border-color: var(--pink); color: #ffd0e4; }
+  /* trash drawer */
+  .drawer { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
+  .drawer header { justify-content: space-between; }
+  .drawer .list { flex: 1; overflow: auto; padding: 8px 12px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; }
+  .row { display: flex; gap: 10px; align-items: center; padding: 6px; background: #120a30cc; border: 1px solid #3df2ff26; }
+  .row .th { width: 54px; height: 54px; flex: none; display: grid; place-items: center; background: #05020f; overflow: hidden; color: var(--muted); font-size: 24px; }
+  .row .th img { width: 100%; height: 100%; object-fit: cover; }
+  .row .tx { flex: 1; min-width: 0; }
+  .row .tx div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .tx .m { color: var(--muted); font-size: 13px; white-space: normal; }
+  .pill { font: 700 11px var(--display); letter-spacing: .1em; text-transform: uppercase; padding: 7px 10px; border: 0; cursor: pointer; clip-path: var(--cut-sm); background: var(--cyan); color: var(--bg); white-space: nowrap; }
+  .pill.bad { background: transparent; color: var(--pink); box-shadow: inset 0 0 0 1px #ff2e8866; }
+  .note { color: var(--muted); font-size: 13px; padding: 8px 12px 0; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/files/"><img src="/_md/icon.svg" alt=""><span class="word">MOON<b>DUMP</b></span></a>
+  <nav class="tabs"><a href="/files/">Files</a><a class="on" href="/_md/swipe" aria-current="page">Swipe</a></nav>
+</header>
+<div class="bar">
+  <div class="seg" id="type"><button data-v="">All</button><button data-v="photo">Photos</button><button data-v="video">Videos</button><button data-v="fav" title="Favorites">★</button></div>
+  <select id="order" aria-label="Order">
+    <option value="random">Random</option><option value="big">Biggest first</option><option value="old">Oldest first</option><option value="new">Newest first</option>
+  </select>
+  <select id="folder" aria-label="Folder"><option value="">All my folders</option></select>
+</div>
+<div class="stats">
+  <span><b id="left">…</b> left (<b id="leftB">…</b>)</span>
+  <span>freed <b id="freed">0 MB</b></span>
+  <span class="sp"></span>
+  <button id="fs" class="fsbtn" title="Full screen">⛶ Full</button>
+  <button id="undo" class="undo" title="Undo (Z)" disabled>↶ Undo</button>
+  <button id="openTrash">Trash <span id="trashN"></span></button>
+</div>
+<div class="stage" id="stage"></div>
+<div class="fsbar"><button id="fsExit" title="Exit full screen (Esc)">✕</button><button id="fsUndo" title="Undo (Z)" disabled>↶</button></div>
+<div class="folders" id="folders" aria-label="Folders"></div>
+<div class="hint">← Trash · Keep → · drag down onto a folder to move it there</div>
+
+<div class="drawer" id="drawer" hidden>
+  <header><span class="logo" style="font-size:11px">TRASH</span><button class="pill" id="closeTrash">Close</button></header>
+  <div class="note" id="trashNote"></div>
+  <div class="list" id="trashList"></div>
+  <div style="padding:10px 12px 16px; display:flex; gap:8px; justify-content:flex-end"><button class="pill bad" id="emptyTrash">Empty Trash now</button></div>
+</div>
+
+<script>
+try { sessionStorage.setItem('md-tab', '1'); } catch {} // this tab is inside the site: Files won't bounce it to Swipe
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtB = (b) => b <= 0 ? '0 MB' : b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const fmtD = (t) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+const mediaUrl = (id) => '/_md/media?id=' + encodeURIComponent(id);
+const store = { get(k, d) { try { return localStorage.getItem('md-swipe-' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('md-swipe-' + k, v); } catch {} } };
+async function api(path, body) {
+  const r = await fetch('/_md/api/swipe/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  if (r.status === 401) { location.href = '/login'; throw new Error('Signed out'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong (' + r.status + ')');
+  return j;
+}
+let toastT;
+function toast(text, err) {
+  let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = text; t.classList.toggle('err', !!err); t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), err ? 4000 : 1800);
+}
+
+/* ---------- state ---------- */
+const S = { type: store.get('type', ''), order: store.get('order', 'random'), folder: store.get('folder', ''),
+  queue: [], history: [], remaining: 0, remainingBytes: 0, freed: 0, trashN: 0, trashB: 0, loading: false, done: false, busy: false };
+function setStats() {
+  $('#left').textContent = S.remaining; $('#leftB').textContent = fmtB(S.remainingBytes);
+  $('#freed').textContent = fmtB(S.freed); $('#undo').disabled = $('#fsUndo').disabled = !S.history.length;
+  $('#trashN').textContent = S.trashN ? '(' + S.trashN + ' · ' + fmtB(S.trashB) + ')' : '';
+}
+async function fill(reset) {
+  if (S.loading) return; S.loading = true;
+  try {
+    const skip = [...S.queue.map((x) => x.id), ...S.history.slice(-30).map((h) => h.item.id)].join('|');
+    const q = new URLSearchParams({ n: 6, type: S.type, order: S.order, folder: S.folder, skip, ...(reset ? { fresh: '1' } : {}) });
+    const j = await api('batch?' + q);
+    S.remaining = j.remaining; S.remainingBytes = j.remainingBytes;
+    S.trashN = j.trash.n; S.trashB = j.trash.bytes;
+    for (const it of j.items) if (!S.queue.some((x) => x.id === it.id)) S.queue.push(it);
+    S.done = !S.queue.length;
+  } catch (e) { toast(e.message, true); }
+  finally { S.loading = false; setStats(); }
+}
+
+/* ---------- cards ---------- */
+function cardFor(it) {
+  const c = document.createElement('div'); c.className = 'card';
+  const m = document.createElement('div'); m.className = 'media';
+  if (it.kind === 'video') {
+    const v = document.createElement('video');
+    v.src = mediaUrl(it.id); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata'; v.setAttribute('playsinline', '');
+    v.onerror = () => { m.innerHTML = '<div class="msg">This browser can\'t play this video (' + esc(it.name.split('.').pop()) + ').<br>Swipe anyway, or open it in Files ↗</div>'; };
+    m.appendChild(v);
+    const s = document.createElement('div'); s.className = 'sound'; s.textContent = '🔇'; m.appendChild(s);
+    const r = document.createElement('input'); r.type = 'range'; r.className = 'seek'; r.min = 0; r.max = 1000; r.value = 0;
+    v.addEventListener('timeupdate', () => { if (v.duration && !r.matches(':active')) r.value = Math.round(v.currentTime / v.duration * 1000); });
+    r.addEventListener('input', () => { if (v.duration) v.currentTime = r.value / 1000 * v.duration; });
+    r.addEventListener('pointerdown', (e) => e.stopPropagation());
+    m.appendChild(r);
+  } else {
+    const img = document.createElement('img'); img.src = mediaUrl(it.id); img.alt = ''; img.decoding = 'async'; img.draggable = false;
+    img.onerror = () => { m.innerHTML = '<div class="msg">' + (/\.(heic|heif)$/i.test(it.name) ? 'HEIC photos only show in Safari (iPhone/Mac).' : 'Can\'t show this picture.') + '<br>Swipe anyway, or open it in Files ↗</div>'; };
+    m.appendChild(img);
+  }
+  c.appendChild(m);
+  const star = document.createElement('button');
+  star.className = 'star' + (it.fav ? ' on' : ''); star.type = 'button'; star.title = 'Favorite (F)'; star.textContent = it.fav ? '★' : '☆';
+  star.addEventListener('pointerdown', (e) => e.stopPropagation());
+  star.addEventListener('click', (e) => { e.stopPropagation(); toggleFav(it, star); });
+  c.appendChild(star);
+  c.insertAdjacentHTML('beforeend', `<div class="stamp del">TRASH</div><div class="stamp keep">KEEP</div>
+    <div class="info"><div class="n">${esc(it.name)}</div><div class="m">${esc(it.dir.replace(/^Home\//, ''))} · ${fmtB(it.size)} · ${fmtD(it.mtime)}</div></div>`);
+  return c;
+}
+let cur = null, nextEl = null;
+function render() {
+  const st = $('#stage'); st.innerHTML = ''; cur = nextEl = null;
+  if (!S.queue.length) {
+    st.innerHTML = S.loading ? '<div class="done">Loading…</div>' : `<div class="done"><div><h2>ALL DONE</h2>Nothing left to sort here.<br><br>
+      <button class="pill" id="again">Show kept ones again</button></div></div>`;
+    $('#again')?.addEventListener('click', async () => { if (!confirm('Forget every "keep" so those files come back into the swipe list?')) return; await api('reset-kept', {}); S.queue = []; await fill(true); render(); });
+    return;
+  }
+  if (S.queue[1]) { nextEl = cardFor(S.queue[1]); nextEl.classList.add('next'); st.appendChild(nextEl); }
+  cur = cardFor(S.queue[0]); st.appendChild(cur);
+  const v = cur.querySelector('video'); if (v) v.play().catch(() => {});
+  // load the one after next early
+  const n2 = S.queue[2]; if (n2 && n2.kind === 'photo') { const i = new Image(); i.src = mediaUrl(n2.id); }
+  drag(cur);
+}
+
+/* ---------- swiping ---------- */
+function drag(card) {
+  let x0 = 0, y0 = 0, dx = 0, dy = 0, id = null, t0 = 0, moved = false, mode = null, ghost = null, px = 0, py = 0, raf = 0;
+  const del = card.querySelector('.stamp.del'), keep = card.querySelector('.stamp.keep');
+  const row = $('#folders');
+  const hotBubble = () => {
+    let hot = null;
+    for (const b of row.querySelectorAll('.bubble')) {
+      const r = b.getBoundingClientRect();
+      const on = px > r.left - 6 && px < r.right + 6 && py > r.top - 30 && py < r.bottom + 10;
+      b.classList.toggle('hot', on); if (on) hot = b;
+    }
+    return hot;
+  };
+  // while holding the picture near the row's left/right edge, the row scrolls to reach more folders
+  const tick = () => {
+    if (mode !== 'drop') return;
+    const r = row.getBoundingClientRect();
+    if (py > r.top - 60) {
+      const edge = 56;
+      if (px < r.left + edge) row.scrollLeft -= Math.ceil((r.left + edge - px) / 4);
+      else if (px > r.right - edge) row.scrollLeft += Math.ceil((px - (r.right - edge)) / 4);
+    }
+    hotBubble();
+    raf = requestAnimationFrame(tick);
+  };
+  function lift() {
+    mode = 'drop';
+    card.style.transform = ''; del.style.opacity = keep.style.opacity = 0; card.classList.add('lifted');
+    ghost = document.createElement('div'); ghost.className = 'ghost';
+    const it = S.queue[0], v = card.querySelector('video'), img = card.querySelector('.media img');
+    if (img && img.complete && img.naturalWidth) ghost.style.backgroundImage = `url("${img.src}")`;
+    else if (v && v.readyState >= 2) { try { const c = document.createElement('canvas'); c.width = 172; c.height = Math.round(172 * v.videoHeight / v.videoWidth) || 172; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); ghost.style.backgroundImage = `url("${c.toDataURL('image/jpeg', .7)}")`; } catch { ghost.textContent = '🎬'; } }
+    else ghost.textContent = it?.kind === 'video' ? '🎬' : '🖼';
+    document.body.appendChild(ghost);
+    row.classList.add('drop');
+    raf = requestAnimationFrame(tick);
+  }
+  function drop() {
+    cancelAnimationFrame(raf);
+    const hot = hotBubble();
+    ghost?.remove(); ghost = null; row.classList.remove('drop');
+    row.querySelectorAll('.hot').forEach((b) => b.classList.remove('hot'));
+    mode = null;
+    if (hot) return hot.classList.contains('add') ? newFolder(true) : moveCurrent(hot.dataset.id, hot.dataset.name);
+    card.classList.remove('lifted'); card.classList.add('back');
+  }
+  card.addEventListener('pointerdown', (e) => { if (S.busy) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; t0 = Date.now(); moved = false; mode = null; card.setPointerCapture(id); card.classList.remove('back'); });
+  card.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== id) return;
+    dx = e.clientX - x0; dy = e.clientY - y0; px = e.clientX; py = e.clientY;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+    if (!mode && Math.abs(dx) + Math.abs(dy) > 14) { if (dy > 0 && dy > Math.abs(dx) * 1.2 && row.querySelector('.bubble')) lift(); else mode = 'swipe'; }
+    if (mode === 'drop') { ghost.style.left = px + 'px'; ghost.style.top = py + 'px'; return; }
+    card.style.transform = `translate(${dx}px, ${dy * .15}px) rotate(${dx / 22}deg)`;
+    const k = Math.min(1, Math.abs(dx) / (card.offsetWidth * .25));
+    del.style.opacity = dx < 0 ? k : 0; keep.style.opacity = dx > 0 ? k : 0;
+  });
+  const end = (e) => {
+    if (e.pointerId !== id) return; id = null;
+    if (mode === 'drop') return drop();
+    const fast = Math.abs(dx) / Math.max(1, Date.now() - t0) > .6 && Math.abs(dx) > 40;
+    if (mode === 'swipe' && (Math.abs(dx) > card.offsetWidth * .28 || fast)) return decide(dx < 0 ? 'trash' : 'keep');
+    card.classList.add('back'); card.style.transform = ''; del.style.opacity = keep.style.opacity = 0;
+    if (!moved) { const v = card.querySelector('video'); if (v) { v.muted = !v.muted; if (v.paused) v.play().catch(() => {}); card.querySelector('.sound').textContent = v.muted ? '🔇' : '🔊'; } }
+  };
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', (e) => { if (mode === 'drop') { px = py = -999; } end(e); });
+}
+
+/* ---------- favorites and folders ---------- */
+async function toggleFav(it, el) {
+  const on = !it.fav;
+  try { await api('fav', { id: it.id, on }); it.fav = on; if (el) { el.classList.toggle('on', on); el.textContent = on ? '★' : '☆'; } toast(on ? 'Added to favorites ★' : 'Removed from favorites'); }
+  catch (e) { toast(e.message, true); }
+}
+let FOLDERS = [];
+async function loadFolders() {
+  try { FOLDERS = (await api('places')).folders; } catch (e) { toast(e.message, true); }
+  const row = $('#folders');
+  row.innerHTML = `<button class="bubble add" type="button" title="New folder"><span class="c">+</span><span class="l">New</span></button>` +
+    FOLDERS.map((f, i) => `<button class="bubble" type="button" data-id="${esc(f.id)}" data-name="${esc(f.name)}" title="${esc(f.name)}${i < 9 ? ' (' + (i + 1) + ')' : ''}">
+      <span class="c">${f.cover ? (f.cover.kind === 'photo' ? `<img loading="lazy" src="${mediaUrl(f.cover.id)}" alt="" onerror="this.replaceWith('📁')">` : '🎬') : '📁'}</span>
+      <span class="l">${esc(f.name)}</span><span class="k">${f.n}</span></button>`).join('');
+}
+async function newFolder(andMove) {
+  const it = S.queue[0];
+  if (andMove && cur) cur.classList.remove('lifted');
+  const name = prompt(andMove ? 'New folder name (the picture goes into it):' : 'New folder name:');
+  if (!name || !name.trim()) { cur?.classList.add('back'); return; }
+  try {
+    const f = await api('mkdir', { name: name.trim() });
+    await loadFolders();
+    if (andMove && it) await moveCurrent(f.id, f.name); else toast('Folder "' + f.name + '" made');
+  } catch (e) { toast(e.message, true); }
+}
+async function moveCurrent(dir, name) {
+  if (!cur || S.busy) return;
+  const item = S.queue[0], card = cur;
+  S.busy = true;
+  card.classList.remove('lifted', 'back'); card.classList.add('fly');
+  card.style.transform = 'translateY(60vh) scale(.2)'; card.style.opacity = '0';
+  card.querySelector('video')?.pause();
+  try {
+    const r = await api('move', { id: item.id, dir });
+    if (r.same) { toast('Already in ' + name); card.classList.remove('fly'); card.style.transform = ''; card.style.opacity = ''; S.busy = false; return; }
+    S.history.push({ action: 'move', item, newId: r.id, name });
+    S.queue.shift(); S.remaining = Math.max(0, S.remaining - 1); S.remainingBytes = Math.max(0, S.remainingBytes - item.size);
+    toast('Moved to ' + name);
+    loadFolders();
+  } catch (e) { toast(e.message, true); }
+  setStats();
+  await new Promise((r) => setTimeout(r, 180));
+  S.busy = false;
+  render();
+  if (S.queue.length < 3) { await fill(); if (!cur) render(); }
+}
+$('#folders').addEventListener('click', (e) => {
+  const b = e.target.closest('.bubble'); if (!b) return;
+  if (b.classList.contains('add')) return newFolder(false);
+  if (S.queue[0] && confirm('Move "' + S.queue[0].name + '" to ' + b.dataset.name + '?')) moveCurrent(b.dataset.id, b.dataset.name);
+});
+async function decide(action) {
+  if (!cur || S.busy) return;
+  S.busy = true;
+  const item = S.queue[0], card = cur;
+  card.querySelector(action === 'trash' ? '.stamp.del' : '.stamp.keep').style.opacity = 1;
+  card.classList.remove('back'); card.classList.add('fly');
+  card.style.transform = `translate(${action === 'trash' ? -140 : 140}vw, 40px) rotate(${action === 'trash' ? -24 : 24}deg)`;
+  card.style.opacity = '0';
+  card.querySelector('video')?.pause();
+  try {
+    if (action === 'trash') { const r = await api('trash', { id: item.id }); S.history.push({ action, item, tid: r.tid }); S.freed += item.size; S.trashN++; S.trashB += item.size; }
+    else { await api('keep', { id: item.id }); S.history.push({ action, item }); }
+    S.queue.shift(); S.remaining = Math.max(0, S.remaining - 1); S.remainingBytes = Math.max(0, S.remainingBytes - item.size);
+  } catch (e) { toast(e.message, true); if (/not found|not yours/i.test(e.message)) S.queue.shift(); }
+  setStats();
+  await new Promise((r) => setTimeout(r, 180));
+  S.busy = false;
+  render();
+  if (S.queue.length < 3) { await fill(); if (!cur) render(); }
+}
+async function undo() {
+  const h = S.history.pop(); if (!h || S.busy) { if (h) S.history.push(h); return; }
+  S.busy = true;
+  try {
+    if (h.action === 'trash') { const r = await api('restore', { tid: h.tid }); h.item.id = r.id; S.freed -= h.item.size; S.trashN = Math.max(0, S.trashN - 1); S.trashB = Math.max(0, S.trashB - h.item.size); toast('Back from Trash'); }
+    else if (h.action === 'move') { const r = await api('move', { id: h.newId, dir: h.item.dir, back: true }); h.item.id = r.id; toast('Back from ' + h.name); loadFolders(); }
+    else { await api('unkeep', { id: h.item.id }); toast('Undone'); }
+    S.queue.unshift(h.item); S.remaining++; S.remainingBytes += h.item.size;
+  } catch (e) { toast(e.message, true); }
+  S.busy = false; setStats(); render();
+}
+
+/* ---------- trash drawer ---------- */
+async function openTrash() {
+  $('#drawer').hidden = false; $('#trashList').innerHTML = '<div class="note">Loading…</div>';
+  try {
+    const j = await api('trash');
+    $('#trashNote').textContent = `Things here are deleted for good ${j.days} days after they were moved in. Restore puts a file back where it was.`;
+    $('#trashList').innerHTML = j.items.length ? j.items.map((t) => {
+      const days = Math.max(0, Math.ceil((t.deletesAt - Date.now()) / 86400000));
+      const th = t.kind === 'photo' ? `<img loading="lazy" src="${mediaUrl(t.id)}" alt="" onerror="this.replaceWith('🖼')">` : t.kind === 'video' ? '🎬' : t.dir ? '📁' : '📄';
+      return `<div class="row"><div class="th">${th}</div><div class="tx"><div>${esc(t.name)}</div>
+        <div class="m">${t.from ? 'from ' + esc(t.from.slice(0, t.from.lastIndexOf('/')).replace(/^Home\//, '')) + ' · ' : ''}${t.dir ? 'folder' : fmtB(t.size)} · deleted in ${days} day${days === 1 ? '' : 's'}</div></div>
+        ${t.tid ? `<button class="pill" data-restore="${t.tid}">Restore</button>` : '<span class="m" style="font-size:10px;color:var(--muted)">moved here by hand: restore in Files</span>'}</div>`;
+    }).join('') : '<div class="note">Trash is empty.</div>';
+    $('#emptyTrash').hidden = !j.items.length;
+  } catch (e) { $('#trashList').innerHTML = '<div class="note">' + esc(e.message) + '</div>'; }
+}
+$('#trashList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-restore]'); if (!b) return;
+  b.disabled = true;
+  try { await api('restore', { tid: Number(b.dataset.restore) }); S.history = S.history.filter((h) => h.tid !== Number(b.dataset.restore)); toast('Restored'); openTrash(); }
+  catch (x) { toast(x.message, true); b.disabled = false; }
+});
+$('#openTrash').onclick = openTrash;
+$('#closeTrash').onclick = async () => { $('#drawer').hidden = true; S.queue = []; await fill(true); render(); };
+$('#emptyTrash').onclick = async () => {
+  if (!confirm('Delete everything in Trash for good now? This cannot be undone.')) return;
+  try { const r = await api('empty', {}); S.history = S.history.filter((h) => h.action !== 'trash'); toast(`Deleted ${r.n} item(s), ${fmtB(r.bytes)}`); openTrash(); }
+  catch (x) { toast(x.message, true); }
+};
+
+/* ---------- controls ---------- */
+function syncControls() {
+  for (const b of document.querySelectorAll('#type button')) b.classList.toggle('on', b.dataset.v === S.type);
+  $('#order').value = S.order; $('#folder').value = S.folder;
+}
+async function changed() {
+  store.set('type', S.type); store.set('order', S.order); store.set('folder', S.folder);
+  syncControls(); S.queue = []; render(); await fill(true); render();
+}
+$('#type').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.type = b.dataset.v; changed(); } });
+$('#order').onchange = (e) => { S.order = e.target.value; changed(); };
+$('#folder').onchange = (e) => { S.folder = e.target.value; changed(); };
+$('#undo').onclick = undo;
+$('#fsUndo').onclick = undo;
+// Full screen: hides the bars. Where the browser allows it (computers, iPad, Android) it also goes truly full
+// screen; iPhone Safari only allows that for videos, so there it is this "focus" view (the home-screen app
+// already has no browser bars). Remembered on this device.
+function setFull(on) {
+  document.body.classList.toggle('full', on); store.set('full', on ? '1' : '');
+  const de = document.documentElement;
+  try {
+    if (on && !document.fullscreenElement && de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch {}
+}
+$('#fs').onclick = () => setFull(true);
+$('#fsExit').onclick = () => setFull(false);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('full') && store.get('full', '') && S.fsWasReal) setFull(false); S.fsWasReal = !!document.fullscreenElement; });
+if (store.get('full', '')) document.body.classList.add('full');
+document.addEventListener('keydown', (e) => {
+  if (!$('#drawer').hidden || e.target.matches('input:not([type=range]), select')) return;
+  if (e.key === 'Escape' && document.body.classList.contains('full')) { setFull(false); return; }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); decide('trash'); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); decide('keep'); }
+  else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') { e.preventDefault(); undo(); }
+  else if ((e.key === 'f' || e.key === 'F') && S.queue[0]) { e.preventDefault(); toggleFav(S.queue[0], cur?.querySelector('.star')); }
+  else if (/^[1-9]$/.test(e.key) && FOLDERS[e.key - 1]) { e.preventDefault(); moveCurrent(FOLDERS[e.key - 1].id, FOLDERS[e.key - 1].name); }
+});
+
+(async () => {
+  try {
+    const f = await api('folders');
+    const home = f.home; S.home = home;
+    $('#folder').insertAdjacentHTML('beforeend', f.folders.filter((x) => x.id !== home && x.id !== 'Home').map((x) => {
+      const rel = home ? x.id.slice(home.length + 1) : x.id.replace(/^Home\//, 'Home › ');
+      const depth = rel.split('/').length - 1;
+      return `<option value="${esc(x.id)}">${'  '.repeat(depth)}${esc(rel.split('/').pop())} (${x.n})</option>`;
+    }).join(''));
+    if (S.folder && !f.folders.some((x) => x.id === S.folder)) S.folder = '';
+  } catch {}
+  syncControls(); render(); loadFolders(); await fill(true); render();
+})();
+</script>
+</body>
+</html>

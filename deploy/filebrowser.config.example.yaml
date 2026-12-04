@@ -1,0 +1,64 @@
+# FileBrowser Quantum config for Moondump (tested with v2.1.0).
+# Sign-in is done by the Moondump gateway, which passes the signed-in person in X-Moondump-User / X-Moondump-Role.
+# IMPORTANT: FileBrowser must only be reachable through the gateway. Anything that can reach it directly can
+# pretend to be anyone by sending that header, so keep it on 127.0.0.1.
+http:
+  port: 8085
+  listen: "127.0.0.1"
+  externalUrl: "https://files.example.com"   # your public address (used in share links)
+server:
+  database:
+    path: "/var/lib/filebrowser/filebrowser.sqlite"
+  cacheDir: "/var/lib/filebrowser/cache"
+  sources:
+    # the admin's files live at the top; each invited person gets a private folder Home/<username>
+    - path: /srv/moondump/home
+      name: Home
+      config:
+        defaultEnabled: true
+        defaultUserScope: "/"
+        createUserDir: true
+        defaultPermissions:
+          view: true
+          download: true
+          modify: true
+          create: true
+          delete: true
+auth:
+  methods:
+    password:
+      enabled: true        # FileBrowser's own "admin" login, only reachable on 127.0.0.1
+      adminUsername: admin
+      minLength: 8
+    proxy:
+      enabled: true
+      header: X-Moondump-User
+      groupsClaim: X-Moondump-Role
+      adminGroup: admin
+      logoutRedirectUrl: /login
+userDefaults:
+  account:
+    permissions:
+      api: false
+      admin: false
+      share: false        # invited people can't make public share links
+      realtime: false
+  fileLoading:
+    uploadChunkSizeMb: 10 # keep under 100 MB if you are behind Cloudflare
+frontend:
+  name: "Moondump"
+  description: "Moondump personal cloud"
+  favicon: "/opt/moondump/theme/icon.svg"
+  loginIcon: "/opt/moondump/theme/icon.png"
+  externalLinks:
+    - text: "Swipe clean"
+      title: "Swipe through photos and videos"
+      url: "/_md/swipe"
+    - text: "People & invites"
+      title: "Accounts, invite links, password"
+      url: "/_md/people"
+  styling:
+    disableEventThemes: true
+    customCSS: "/opt/moondump/theme/moondump.css"   # read at startup: restart FileBrowser after editing
+    darkBackground: "#0a0520"
+    lightBackground: "#0a0520"

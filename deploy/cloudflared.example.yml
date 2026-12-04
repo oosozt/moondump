@@ -1,0 +1,9 @@
+# Cloudflare Tunnel (cloudflared) ingress: send your public hostname to the gateway, never to FileBrowser.
+tunnel: <your-tunnel-id>
+credentials-file: /home/<you>/.cloudflared/<your-tunnel-id>.json
+ingress:
+  - hostname: files.example.com
+    service: http://127.0.0.1:5180
+  - service: http_status:404
+# then: cloudflared tunnel route dns <tunnel-name> files.example.com
+# Tailscale instead/also: tailscale serve --bg --https=443 http://127.0.0.1:5180
