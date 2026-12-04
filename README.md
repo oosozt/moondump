@@ -70,3 +70,7 @@ Notes:
 - FileBrowser reads `customCSS` only at startup: restart it after editing `theme/moondump.css`.
 - `theme/moondump.js` is served as `/_md/moondump.js?v=<file time>` so CDNs and phones pick up new versions at once.
 - HEIC photos only display in Safari. `.mov` videos are sent as `video/mp4` so Chrome/Edge play them.
+
+## License
+
+MIT, see [LICENSE](LICENSE). FileBrowser Quantum is a separate project with its own license.
